@@ -24,7 +24,7 @@ RUN --mount=type=cache,target=/root/.m2 \
 RUN java -Djarmode=tools -jar app.jar extract --destination /proyecto/app
 
 # ---------- Etapa 2: ejecucion (solo JRE 21) ----------
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 WORKDIR /app
 
 # Usuario sin privilegios
