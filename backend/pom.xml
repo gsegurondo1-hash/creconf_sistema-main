@@ -58,7 +58,7 @@
     <dependency>
       <groupId>com.github.librepdf</groupId>
       <artifactId>openpdf</artifactId>
-      <version>2.0.3</version>
+      <version>2.4.1</version>
     </dependency>
     <!-- Hojas de calculo .xlsx (Excel y Google Sheets): liviana, escribe en flujo (Apache 2.0) -->
     <dependency>
