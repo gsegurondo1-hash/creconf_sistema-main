@@ -1,0 +1,54 @@
+# --- Maven ---
+target/
+
+# --- Java / IDE ---
+*.class
+*.log
+*.ctxt
+.mtj.tmp/
+hs_err_pid*
+replay_pid*
+
+# --- Empaquetados ---
+*.jar
+*.war
+*.nar
+*.ear
+
+# --- IDEs ---
+.idea/
+*.iml
+*.iws
+.settings/
+.classpath
+.project
+.factorypath
+
+# --- Vaadin (generado en build, no se versiona; el tema en themes/ SI se versiona) ---
+frontend/src/main/frontend/generated/
+node_modules/
+package.json
+package-lock.json
+pnpm-lock.yaml
+vite.generated.ts
+tsconfig.json
+types.d.ts
+
+# --- Sistema operativo ---
+.DS_Store
+Thumbs.db
+
+# --- Variables de entorno / secretos ---
+.env
+*.env.local
+
+# --- Datos locales de Docker ---
+pgdata/
+
+# --- Carga de las hojas de CRECONF: datos reales de clientes (NO subir) ---
+herramientas/carga_hojas/datos/
+herramientas/carga_hojas/salida/
+__pycache__/
+
+# --- Archivos subidos en desarrollo (comprobantes; creconf.archivos.carpeta) ---
+archivos/

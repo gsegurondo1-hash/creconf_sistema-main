@@ -1,0 +1,28 @@
+# Lo que NO entra a la construccion de la imagen (docker build).
+# La imagen solo necesita los pom.xml y las carpetas src.
+
+.git
+.github
+.vscode
+.idea
+.mvn
+
+**/target
+**/node_modules
+frontend/src/main/frontend/generated
+frontend/src/main/bundles
+
+docs
+docker
+herramientas
+docker-compose.yml
+README.md
+CLAUDE.md
+*.md
+
+# Secretos y datos locales: nunca dentro de la imagen
+.env
+.env.*
+!.env.example
+pgdata
+*.log

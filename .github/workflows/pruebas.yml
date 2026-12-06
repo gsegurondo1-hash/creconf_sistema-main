@@ -1,0 +1,71 @@
+# Corre TODAS las pruebas (backend y frontend) en cada push y en cada Pull Request.
+# Si alguna falla, el commit y el Pull Request quedan marcados en rojo.
+name: Pruebas
+
+on:
+  push:
+  pull_request:
+
+# Si llega un push nuevo a la misma rama, se cancela la corrida anterior.
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    name: Pruebas (Java 21 + PostgreSQL 16)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    # Base de datos solo para las pruebas: nace vacia en cada corrida y se borra al terminar.
+    # Usuario y contraseña son los de prueba (los mismos de docker-compose.yml), no son secretos.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: creconf_test
+          POSTGRES_USER: creconf_user
+          POSTGRES_PASSWORD: creconf_pass
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U creconf_user -d creconf_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # application-it.properties lee estas variables (en la PC usa el puerto 5433)
+      CRECONF_TEST_DB_URL: jdbc:postgresql://localhost:5432/creconf_test?stringtype=unspecified
+      CRECONF_TEST_DB_USER: creconf_user
+      CRECONF_TEST_DB_PASSWORD: creconf_pass
+      TZ: America/La_Paz
+
+    steps:
+      - name: Descargar el codigo
+        uses: actions/checkout@v4
+
+      - name: Instalar Java 21 (con cache de Maven)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      # *Test = unitarias, *IT = integracion contra creconf_test (Flyway aplica V1..Vn)
+      - name: Correr todas las pruebas
+        run: >-
+          mvn -B -ntp -pl backend,frontend -am test
+          "-Dtest=*Test,*IT"
+          "-Dsurefire.failIfNoSpecifiedTests=false"
+
+      - name: Guardar los reportes si algo fallo
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reportes-de-pruebas
+          path: '**/target/surefire-reports/'
+          retention-days: 7

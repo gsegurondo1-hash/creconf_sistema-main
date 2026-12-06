@@ -1,0 +1,27 @@
+# Dependabot avisa (con un Pull Request) cuando sale una version con arreglos de seguridad.
+# Las pruebas corren solas en cada PR: si pasan, se puede unir.
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    # Solo parches y menores: los saltos mayores (Spring Boot 4, Vaadin 25) se hacen a mano.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      # Vaadin 24.9 en adelante (y 24.7) exige una suscripcion paga de "extended maintenance": la app no
+      # arranca sin licencia. 24.8 es la ultima gratuita de Vaadin 24: solo se aceptan sus parches.
+      - dependency-name: "com.vaadin:*"
+        versions: [">= 24.9"]
+      - dependency-name: "com.vaadin:vaadin-maven-plugin"
+        versions: [">= 24.9"]
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly
+  - package-ecosystem: docker
+    directory: "/"
+    schedule:
+      interval: monthly

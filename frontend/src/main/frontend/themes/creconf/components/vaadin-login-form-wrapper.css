@@ -1,0 +1,42 @@
+/* Formulario de inicio de sesion segun el Figma 2026 (lo usa LoginView dentro de PantallaAcceso):
+   sin fondo, margen ni titulo propios (el titulo va afuera), y "¿Olvidaste tu contraseña?"
+   arriba del boton, a la derecha y en gris. [part='form'] es una columna flex: el orden se
+   cambia con order sobre los elementos que llegan a cada slot. */
+:host {
+  background: transparent;
+  max-width: none;
+  width: 100%;
+}
+[part='form'] {
+  padding: 0;
+  gap: 1.25rem;
+}
+[part='form-title'] {
+  display: none;
+}
+[part='error-message'] {
+  margin: 0;
+  border-radius: 8px;
+  background: var(--creconf-error-fondo);
+  color: var(--creconf-error-texto);
+}
+::slotted([slot='forgot-password']) {
+  order: 1;
+  align-self: flex-end;
+  margin: -0.5rem 0 0;
+  padding: 0;
+  min-height: 0;
+  height: auto;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--lumo-secondary-text-color);
+}
+::slotted([slot='submit']) {
+  order: 2;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+[part='footer'] {
+  order: 3;
+}

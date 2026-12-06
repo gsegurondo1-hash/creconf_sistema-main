@@ -1,0 +1,56 @@
+# Respaldo semanal de la base de la nube (gratis, con GitHub Actions).
+# Cada domingo a las 03:00 de Bolivia (07:00 UTC) y cuando quieras desde la pestaña Actions
+# ("Run workflow"): copia la base (solo el esquema public) con pg_dump 17, la CIFRA con
+# RESPALDO_CLAVE y la guarda 30 dias como artefacto del workflow (privado, el repositorio es privado).
+# Sin los secretos RESPALDO_DB_URL y RESPALDO_CLAVE no hace nada (solo avisa).
+# Restaurar: ver docs/DESPLIEGUE.md, seccion "Respaldo automatico".
+name: Respaldo de la base
+
+on:
+  schedule:
+    - cron: '0 7 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  respaldo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Revisar que esten los secretos
+        id: secretos
+        env:
+          DB: ${{ secrets.RESPALDO_DB_URL }}
+          CLAVE: ${{ secrets.RESPALDO_CLAVE }}
+        run: |
+          if [ -z "$DB" ] || [ -z "$CLAVE" ]; then
+            echo "listo=no" >> "$GITHUB_OUTPUT"
+            echo "::notice::Sin respaldo: faltan los secretos RESPALDO_DB_URL y RESPALDO_CLAVE (ver docs/DESPLIEGUE.md)"
+          else
+            echo "listo=si" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Copiar la base y cifrarla
+        if: steps.secretos.outputs.listo == 'si'
+        env:
+          DB: ${{ secrets.RESPALDO_DB_URL }}
+          CLAVE: ${{ secrets.RESPALDO_CLAVE }}
+        run: |
+          set -euo pipefail
+          archivo="creconf-$(date -u +%Y-%m-%d).dump.enc"
+          docker run --rm -e DB -v "$PWD:/salida" postgres:17 \
+            pg_dump --format=custom --schema=public --no-owner --no-privileges --dbname="$DB" --file=/salida/respaldo.dump
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in respaldo.dump -out "$archivo" -pass env:CLAVE
+          rm -f respaldo.dump
+          ls -la "$archivo"
+
+      - name: Guardar el respaldo cifrado (30 dias)
+        if: steps.secretos.outputs.listo == 'si'
+        uses: actions/upload-artifact@v4
+        with:
+          name: respaldo-${{ github.run_number }}
+          path: '*.dump.enc'
+          retention-days: 30
+          if-no-files-found: error

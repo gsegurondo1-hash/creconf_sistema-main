@@ -1,0 +1,40 @@
+# Blueprint de Render: describe el servicio web de CRECONF.
+# En Render: New > Blueprint > elegir este repositorio.
+# Aqui NO va ningun secreto: las variables con "sync: false" se escriben a mano
+# en el panel de Render (las pide al crear el Blueprint). Ver docs/DESPLIEGUE.md.
+services:
+  - type: web
+    name: creconf
+    runtime: docker            # construye la imagen con el Dockerfile de la raiz
+    plan: free                 # 512 MB y 0,1 CPU; se duerme tras 15 minutos sin visitas
+    region: oregon             # la misma region que la base de Supabase (us-west-2)
+    branch: main
+    # Despliega un commit de main SOLO si pasan sus checks de GitHub Actions (workflow
+    # "Pruebas"). Si una prueba falla, o el commit no tiene checks, Render no despliega y
+    # sigue la version anterior. Valores posibles: commit | checksPass | off.
+    autoDeployTrigger: checksPass
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      # Supabase, session pooler (puerto 5432), sin usuario ni contraseña dentro de la URL
+      - key: DB_URL
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      # Brevo: clave de API y remitente verificado
+      - key: BREVO_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      # V28: clave (Base64 de 32 bytes) para cifrar el secreto de la verificacion en dos pasos
+      - key: MFA_CLAVE
+        sync: false
+      # V29: true cuando el Administrador ya tenga la verificacion en dos pasos activa
+      - key: MFA_OBLIGATORIA_ADMIN
+        value: "false"
+      # APP_URL (direccion publica para los enlaces de los correos) es opcional en
+      # Render: si falta, la app usa RENDER_EXTERNAL_URL, que Render pone solo.
+      # Agregala a mano solo si usas un dominio propio.
