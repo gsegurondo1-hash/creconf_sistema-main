@@ -4,7 +4,7 @@
 # La configuracion llega por variables de entorno (ver .env.example).
 
 # ---------- Etapa 1: construccion (JDK 21 + Maven) ----------
-FROM maven:3.9-eclipse-temurin-21 AS construccion
+FROM maven:3.10.0-eclipse-temurin-27 AS construccion
 WORKDIR /proyecto
 
 COPY pom.xml .
