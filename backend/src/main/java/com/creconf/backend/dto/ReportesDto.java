@@ -34,6 +34,11 @@ public final class ReportesDto {
     public record RankingAsesor(Integer idEmpleado, String asesor, long totalPedidos, BigDecimal totalVendido) {
     }
 
+    /** CU33: cliente con lo comprado en el periodo (pedidos confirmados y no cancelados). */
+    public record MejorCliente(Integer idCliente, String cliente, long pedidos, long prendas, BigDecimal totalComprado,
+                               java.time.LocalDate ultimoPedido) {
+    }
+
     public record VentaMensual(String mes, long pedidos, long prendas, BigDecimal totalVendido, BigDecimal totalCobrado) {
     }
 

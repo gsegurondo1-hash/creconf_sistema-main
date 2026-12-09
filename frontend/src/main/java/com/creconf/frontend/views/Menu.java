@@ -2,6 +2,7 @@ package com.creconf.frontend.views;
 
 import com.creconf.backend.seguridad.Roles;
 import com.creconf.frontend.seguridad.UsuarioActual;
+import com.creconf.frontend.views.administracion.AsistenciaView;
 import com.creconf.frontend.views.administracion.BitacoraView;
 import com.creconf.frontend.views.administracion.UsuariosView;
 import com.creconf.frontend.views.catalogo.ProductosView;
@@ -92,6 +93,7 @@ final class Menu {
             new Opcion(Seccion.REPORTES, "Reportes", ReportesView.class, VaadinIcon.BAR_CHART),
             new Opcion(Seccion.REPORTES, "Unidades por talla", UnidadesPorTallaView.class, VaadinIcon.GRID_SMALL),
             new Opcion(Seccion.ADMINISTRACION, "Usuarios", UsuariosView.class, VaadinIcon.USERS),
+            new Opcion(Seccion.ADMINISTRACION, "Asistencia", AsistenciaView.class, VaadinIcon.CLOCK),
             new Opcion(Seccion.ADMINISTRACION, "Bitácora", BitacoraView.class, VaadinIcon.RECORDS),
             new Opcion(Seccion.CUENTA, "Perfil y contraseña", MiCuentaView.class, VaadinIcon.KEY));
 

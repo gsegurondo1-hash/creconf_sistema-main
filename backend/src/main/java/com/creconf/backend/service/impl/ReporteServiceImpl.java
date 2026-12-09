@@ -78,6 +78,29 @@ public class ReporteServiceImpl implements ReporteService {
     }
 
     @Override
+    public List<MejorCliente> mejoresClientes(LocalDate desde, LocalDate hasta, int limite) {
+        if (hasta.isBefore(desde)) {
+            throw new com.creconf.backend.exception.ReglaDeNegocioException(
+                    "La fecha final no puede ser anterior a la inicial");
+        }
+        var zona = clock.getZone();
+        return jdbc.query("""
+                SELECT c.id_cliente, c.nombre, COUNT(*) AS pedidos, COALESCE(SUM(p.prendas_a_entregar), 0) AS prendas,
+                       SUM(p.total_pedido) AS total, MAX(p.fecha_ingreso) AS ultimo
+                FROM pedido p JOIN cliente c ON c.id_cliente = p.id_cliente
+                WHERE p.confirmado AND p.estado_pedido <> 'Cancelado'
+                  AND p.fecha_ingreso >= ? AND p.fecha_ingreso < ?
+                GROUP BY c.id_cliente, c.nombre
+                ORDER BY total DESC, c.nombre
+                LIMIT ?""",
+                (rs, i) -> new MejorCliente(rs.getInt("id_cliente"), rs.getString("nombre"), rs.getLong("pedidos"),
+                        rs.getLong("prendas"), rs.getBigDecimal("total"),
+                        rs.getObject("ultimo", OffsetDateTime.class).atZoneSameInstant(zona).toLocalDate()),
+                desde.atStartOfDay(zona).toOffsetDateTime(), hasta.plusDays(1).atStartOfDay(zona).toOffsetDateTime(),
+                limite);
+    }
+
+    @Override
     public List<VentaMensual> ventasMensuales(int anio) {
         return jdbc.query("SELECT * FROM reporte_ventas_mensuales(?)",
                 (rs, i) -> new VentaMensual(rs.getString("mes"), rs.getLong("pedidos"), rs.getLong("prendas"),

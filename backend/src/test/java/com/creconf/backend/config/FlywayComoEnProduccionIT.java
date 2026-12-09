@@ -36,6 +36,6 @@ class FlywayComoEnProduccionIT {
     void arrancaConFlywayEnSuPropiaConexion_yLaAppConLaSuya() {
         assertThat(dataSourceDeLaApp).isInstanceOf(UsuarioEnLaBase.ConUsuario.class);
         assertThat(flyway.getConfiguration().getDataSource()).isNotSameAs(dataSourceDeLaApp);
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("30");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("31");
     }
 }

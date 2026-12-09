@@ -4,6 +4,7 @@ import com.creconf.backend.dto.CompraRequest;
 import com.creconf.backend.dto.CompraResponse;
 import com.creconf.backend.dto.DetalleCompraRequest;
 import com.creconf.backend.dto.DetalleCompraResponse;
+import com.creconf.backend.dto.HistorialCompras;
 import com.creconf.backend.entity.*;
 import com.creconf.backend.exception.RecursoNoEncontradoException;
 import com.creconf.backend.exception.ReglaDeNegocioException;
@@ -19,6 +20,8 @@ import org.springframework.validation.annotation.Validated;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Clock;
+import java.time.LocalDate;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -37,6 +40,7 @@ public class CompraServiceImpl implements CompraService {
     private final InsumoRepository insumoRepository;
     private final MovimientoInventarioRepository movimientoRepository;
     private final EntityManager entityManager;
+    private final Clock clock;
 
     @Override
     public CompraResponse registrar(CompraRequest request) {
@@ -131,6 +135,23 @@ public class CompraServiceImpl implements CompraService {
     public Page<CompraResponse> listarPorProveedor(Integer idProveedor, Pageable pageable) {
         return compraRepository.findByProveedor_IdProveedorOrderByFechaCompraDesc(idProveedor, pageable)
                 .map(c -> toResponse(c, false));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public HistorialCompras historialPorProveedor(Integer idProveedor, LocalDate desde, LocalDate hasta) {
+        Proveedor proveedor = proveedorRepository.findById(idProveedor)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Proveedor no encontrado: " + idProveedor));
+        if (hasta.isBefore(desde)) {
+            throw new ReglaDeNegocioException("La fecha final no puede ser anterior a la inicial");
+        }
+        var zona = clock.getZone();
+        List<CompraResponse> compras = compraRepository.delProveedorEntre(idProveedor,
+                        desde.atStartOfDay(zona).toOffsetDateTime(), hasta.plusDays(1).atStartOfDay(zona).toOffsetDateTime())
+                .stream().map(c -> toResponse(c, true)).toList();
+        BigDecimal total = compras.stream().map(CompraResponse::totalEnBolivianos)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        return new HistorialCompras(idProveedor, proveedor.getNombre(), desde, hasta, compras, total);
     }
 
     private CompraResponse toResponse(Compra c, boolean conDetalles) {

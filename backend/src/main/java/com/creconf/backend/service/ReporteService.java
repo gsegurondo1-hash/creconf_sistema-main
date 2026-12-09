@@ -19,6 +19,14 @@ public interface ReporteService {
     @RolesAllowed({Roles.ADMINISTRADOR})
     List<RankingAsesor> rankingAsesores();
 
+    /**
+     * CU33 (sexto ciclo): los {@code limite} clientes que mas compraron entre dos fechas (inclusive), de mayor a
+     * menor monto. Cuentan los pedidos confirmados que no estan cancelados, por fecha de ingreso.
+     */
+    @RolesAllowed({Roles.ADMINISTRADOR})
+    List<MejorCliente> mejoresClientes(@NotNull LocalDate desde, @NotNull LocalDate hasta,
+                                       @jakarta.validation.constraints.Min(1) @jakarta.validation.constraints.Max(500) int limite);
+
     /** Doce filas (enero a diciembre) del año indicado: vendido vs cobrado. */
     @RolesAllowed({Roles.ADMINISTRADOR})
     List<VentaMensual> ventasMensuales(int anio);

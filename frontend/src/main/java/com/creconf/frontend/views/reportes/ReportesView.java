@@ -61,6 +61,7 @@ public class ReportesView extends VerticalLayout {
         pestanas.add("Producción del período", produccion());
         pestanas.add("Rentabilidad por producto", rentabilidad());
         pestanas.add("Pedidos estancados", estancados());
+        pestanas.add("Mejores clientes", mejoresClientes());
         add(Ui.encabezado("Reportes"), pestanas);
     }
 
@@ -182,6 +183,68 @@ public class ReportesView extends VerticalLayout {
                         cero(p.horasPromedioPorPedido()), cero(p.horasPorPrenda()))).toList()));
         return new VerticalLayout(Ui.filaCampos(desde, hasta, descargas),
                 Ui.ayuda("Pedidos que completaron la etapa «Terminado» en el rango, agrupados por mes."), g);
+    }
+
+    /** CU33 Generar reporte de mejores clientes: ranking por monto comprado en un periodo. */
+    private Component mejoresClientes() {
+        LocalDate hoy = LocalDate.now(reloj);
+        DatePicker desde = Ui.fecha("Desde");
+        desde.setValue(hoy.withDayOfYear(1));
+        DatePicker hasta = Ui.fecha("Hasta");
+        hasta.setValue(hoy);
+        Select<Integer> cuantos = new Select<>();
+        cuantos.setLabel("Mostrar los");
+        cuantos.setItems(5, 10, 20, 50);
+        cuantos.setValue(10);
+        Grid<MejorCliente> g = new Grid<>();
+        @SuppressWarnings("unchecked")
+        List<MejorCliente>[] actuales = new List[]{List.of()};
+        g.addColumn(c -> actuales[0].indexOf(c) + 1).setHeader("#").setAutoWidth(true).setFlexGrow(0);
+        g.addColumn(MejorCliente::cliente).setHeader("Cliente").setFlexGrow(2);
+        g.addColumn(MejorCliente::pedidos).setHeader("Pedidos").setAutoWidth(true).setFlexGrow(0);
+        g.addColumn(MejorCliente::prendas).setHeader("Prendas").setAutoWidth(true).setFlexGrow(0);
+        g.addColumn(c -> Formatos.bs(c.totalComprado())).setHeader("Total comprado").setAutoWidth(true).setFlexGrow(0);
+        g.addColumn(c -> Formatos.fecha(c.ultimoPedido())).setHeader("Último pedido").setAutoWidth(true).setFlexGrow(0);
+        Ui.lista(g).setAllRowsVisible(true);
+        Responsivo.tarjetas(g, c -> new Tarjeta((actuales[0].indexOf(c) + 1) + ". " + c.cliente())
+                .dato("Pedidos", String.valueOf(c.pedidos()))
+                .dato("Prendas", String.valueOf(c.prendas()))
+                .dato("Total comprado", Formatos.bs(c.totalComprado()))
+                .dato("Último pedido", Formatos.fecha(c.ultimoPedido())));
+        g.setEmptyStateText("No hubo pedidos en ese período.");
+        Runnable cargar = () -> {
+            if (desde.getValue() == null || hasta.getValue() == null || cuantos.getValue() == null) {
+                return;
+            }
+            if (hasta.getValue().isBefore(desde.getValue())) {
+                hasta.setInvalid(true);
+                hasta.setErrorMessage("«Hasta» es anterior a «Desde»");
+                return;
+            }
+            hasta.setInvalid(false);
+            actuales[0] = reportes.mejoresClientes(desde.getValue(), hasta.getValue(), cuantos.getValue());
+            g.setItems(actuales[0]);
+        };
+        desde.addValueChangeListener(e -> cargar.run());
+        hasta.addValueChangeListener(e -> cargar.run());
+        cuantos.addValueChangeListener(e -> cargar.run());
+        cargar.run();
+        Component descargas = descargas(() -> {
+            List<MejorCliente> datos = desde.getValue() == null || hasta.getValue() == null || cuantos.getValue() == null
+                    || hasta.getValue().isBefore(desde.getValue()) ? List.of()
+                    : reportes.mejoresClientes(desde.getValue(), hasta.getValue(), cuantos.getValue());
+            return new Tabla("Mejores clientes",
+                    "Del " + Formatos.fecha(desde.getValue()) + " al " + Formatos.fecha(hasta.getValue())
+                            + " · pedidos confirmados, sin cancelados",
+                    List.of(Columna.entero("#"), Columna.texto("Cliente"), Columna.entero("Pedidos"),
+                            Columna.entero("Prendas"), Columna.dinero("Total comprado"), Columna.fecha("Último pedido")),
+                    IntStream.range(0, datos.size()).mapToObj(i -> java.util.Arrays.<Object>asList(i + 1,
+                            datos.get(i).cliente(), datos.get(i).pedidos(), datos.get(i).prendas(),
+                            datos.get(i).totalComprado(), datos.get(i).ultimoPedido())).toList());
+        });
+        return new VerticalLayout(Ui.filaCampos(desde, hasta, cuantos, descargas),
+                Ui.ayuda("Clientes que más compraron en el período, de mayor a menor monto. "
+                        + "Cuentan los pedidos confirmados que no están cancelados."), g);
     }
 
     private Component rentabilidad() {

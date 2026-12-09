@@ -59,6 +59,7 @@ public class PedidoDetalleView extends VerticalLayout implements BeforeEnterObse
     private final Clock reloj;
     private final ListaConfirmadaService listas;
     private final TallerService taller;
+    private final RepetirPedidoService repetirPedido;
 
     private final UsuarioActual usuarioActual;
     private final ProductoService productos;
@@ -70,7 +71,9 @@ public class PedidoDetalleView extends VerticalLayout implements BeforeEnterObse
                              ProduccionService produccion, ReposicionService reposiciones,
                              DespachoService despachos, FacturaService facturas, Clock reloj,
                              UsuarioActual usuarioActual, ListaConfirmadaService listas, TallerService taller,
-                             ProductoService productos, VarianteProductoService variantes) {
+                             ProductoService productos, VarianteProductoService variantes,
+                             RepetirPedidoService repetirPedido) {
+        this.repetirPedido = repetirPedido;
         this.productos = productos;
         this.variantes = variantes;
         this.taller = taller;
@@ -182,6 +185,8 @@ public class PedidoDetalleView extends VerticalLayout implements BeforeEnterObse
             }
             return botones.toArray(Component[]::new);
         }
+        botones.add(Ui.secundario("Repetir pedido", VaadinIcon.COPY,
+                e -> RepetirPedidoDialogo.abrir(repetirPedido, usuarioActual, reloj, idPedido)));
         if (p.estadoPedido().puedePasarManualmenteA(EstadoPedido.COORDINANDO_LISTA)) {
             botones.add(Ui.primario("Pasar a Coordinando Lista", VaadinIcon.LIST, e -> {
                 pedidos.cambiarEstado(idPedido, EstadoPedido.COORDINANDO_LISTA);

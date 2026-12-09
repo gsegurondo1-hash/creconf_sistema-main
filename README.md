@@ -292,6 +292,7 @@ docker exec creconf-db-local psql -U creconf_user -d creconf -c "CREATE DATABASE
 | V28 | Prospectos (cliente nuevo con su primer depósito, aún no es pedido), rastro de cada pago (quién registró y verificó), bitácora inalterable, motivo del precio bajo catálogo y verificación en dos pasos |
 | V29 | Autor de cada cambio en la bitácora y usuario limitado de la base para la app (preparado) |
 | V30 | Rendimiento: índice en todas las llaves foráneas y en los pedidos por estado (las listas, la campana y el Inicio responden rápido con muchos datos) |
+| V31 | Sexto ciclo: asistencia de empleados (entrada y salida por día, con RLS y bitácora) |
 
 **Regla de oro:** una migración que ya se aplicó **no se edita nunca** (Flyway
 guarda su checksum y la app no arranca). Los cambios van en una versión nueva.

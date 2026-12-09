@@ -371,10 +371,23 @@ mvn -pl backend,frontend -am clean install "-Dtest=*Test,*IT" "-Dsurefire.failIf
   - Detalle del pedido: lo leen todos los roles del personal (enlace `PedidoDetalleView.enlace` desde sus bandejas);
     Pagos, Facturas, cancelar, reprogramar y cambios de estado solo Asesor y Administrador (`esVentas()`).
 
+- V31 (Sexto ciclo, CU30–CU33):
+  - **CU32 Asistencia** (`V31__asistencia.sql`: tabla `asistencia`, una fila por empleado y día, RLS activado, trigger de
+    bitácora): `AsistenciaService` (solo Administrador; entrada/salida con la hora del `Clock`, resumen de horas por
+    empleado) y `AsistenciaView` (Administración → Asistencia). Las horas se calculan, no se guardan.
+  - **CU30 Historial de compras por proveedor**: `CompraService.historialPorProveedor` (Almacén y Administrador, solo
+    lectura) y acción «Historial de compras» en `ProveedoresView`.
+  - **CU31 Repetir pedido**: `RepetirPedidoService` (`preparar` = vista previa; `repetir` = crea el pedido con
+    `PedidoService.registrar`): mismo cliente/línea/prendas, precios de catálogo de hoy, solo variantes habilitadas,
+    entrega a +20 días. Botón «Repetir pedido» en `PedidoDetalleView` (`RepetirPedidoDialogo`).
+  - **CU33 Mejores clientes**: `ReporteService.mejoresClientes(desde, hasta, limite)` (Administrador) y pestaña
+    «Mejores clientes» en `ReportesView` con descarga PDF/Excel.
+  - Pruebas nuevas: `AsistenciaIT`, `HistorialComprasIT`, `RepetirPedidoIT`, `MejoresClientesIT`.
+
 ## Estado actual
 
 - Backend completo: Ciclos 1–5 (usuarios/catálogo, pedidos/pagos, diseño/producción/reposiciones, inventario/compras,
-  despacho/facturación/cotizaciones/reportes) y login seguro. Migraciones V1–V30.
+  despacho/facturación/cotizaciones/reportes) y login seguro. Migraciones V1–V31.
 - Publicado en la nube (2026-10-13): https://creconf.onrender.com, con los datos demo de las migraciones (no los reales).
 - Frontend completo para el Super Admin (Fases 0–5), y cada rol ve sus pantallas:
   - Ventas: Clientes, Proformas, Pedidos (+ Nuevo pedido y detalle con pestañas), Pagos por verificar, Facturas.
